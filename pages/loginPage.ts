@@ -15,13 +15,19 @@ export class LoginPage {
     this.errorMessage = page.locator('[data-test="error"]');
   }
 
-  async open() {
-    await this.page.goto('/');
-  }
+ async open(): Promise<void> {
+  await this.page.goto('/');
+  await this.page.waitForURL('**/', { timeout: 15000 });
+}
 
-  async login(username: string, password: string) {
-    await this.usernameInput.fill(username);
-    await this.passwordInput.fill(password);
-    await this.loginButton.click();
-  }
+async login(username: string, password: string): Promise<void> {
+  await this.usernameInput.fill(username);
+  await this.passwordInput.fill(password);
+  await this.loginButton.click();
+  // Wait for navigation or error — whichever comes first
+  await Promise.race([
+    this.page.waitForURL(/inventory\.html/, { timeout: 20000 }).catch(() => {}),
+    this.page.locator('[data-test="error"]').waitFor({ state: 'visible', timeout: 20000 }).catch(() => {}),
+  ]);
+}
 }

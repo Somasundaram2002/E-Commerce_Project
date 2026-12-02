@@ -17,15 +17,15 @@ export class InventoryPage {
     this.cartBadge = page.locator('.shopping_cart_badge');
   }
 
-  async getProductNames() {
+  async getProductNames(): Promise<string[]> {
     return await this.page.locator('.inventory_item_name').allTextContents();
   }
 
-  async sortBy(value: string) {
+  async sortBy(value: string): Promise<void> {
     await this.sortDropdown.selectOption(value);
   }
 
-  async addProductToCart(productName: string) {
+  async addProductToCart(productName: string): Promise<void> {
     const product = this.inventoryItems.filter({
       has: this.page.getByText(productName, { exact: true }),
     });
@@ -33,7 +33,21 @@ export class InventoryPage {
     await product.getByRole('button', { name: 'Add to cart' }).click();
   }
 
-  async openCart() {
+  async openCart(): Promise<void> {
     await this.cartLink.click();
+  }
+
+  async openProductDetail(productName: string): Promise<void> {
+    await this.page.getByText(productName, { exact: true }).click();
+    await this.page.waitForURL(/inventory-item\.html/);
+  }
+
+  async getProductCount(): Promise<number> {
+    return await this.inventoryItems.count();
+  }
+
+  async getProductPrices(): Promise<number[]> {
+    const texts = await this.page.locator('.inventory_item_price').allTextContents();
+    return texts.map(p => Number(p.replace('$', '')));
   }
 }
